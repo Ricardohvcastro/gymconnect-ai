@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { withTenant } from '../db.js';
 import { allow, authenticate, wrap } from '../http.js';
 
-export const PERMISSIONS = ['equipe:read', 'leads:read', 'conversas:read', 'conversas:assumir', 'relatorios:read', 'financeiro:read'] as const;
+export const PERMISSIONS = ['equipe:read', 'leads:read', 'leads:write', 'matriculas:write', 'conversas:read', 'conversas:assumir', 'relatorios:read', 'financeiro:read'] as const;
 const permissions = z.array(z.enum(PERMISSIONS));
 const fields = { id: true, email: true, role: true, permissions: true, active: true } as const;
 

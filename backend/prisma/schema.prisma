@@ -13,6 +13,8 @@ model Tenant {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
   users     User[]
+  plans     Plan[]
+  customers Customer[]
 }
 model User {
   id           String         @id @default(uuid())
@@ -44,4 +46,44 @@ model AuditLog {
   targetId  String
   createdAt DateTime @default(now())
   @@index([tenantId, createdAt])
+}
+model Plan {
+  id             String  @id @default(uuid())
+  tenantId       String
+  name           String
+  priceCents     Int
+  durationMonths Int
+  active         Boolean @default(true)
+  tenant         Tenant  @relation(fields: [tenantId], references: [id])
+  memberships    Membership[]
+  @@unique([tenantId, id])
+}
+model Customer {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  phone       String
+  origin      String?
+  stage       String   @default("NOVO")
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  memberships Membership[]
+  @@unique([tenantId, phone])
+  @@unique([tenantId, id])
+}
+model Membership {
+  id           String    @id @default(uuid())
+  tenantId     String
+  customerId   String
+  planId       String
+  priceCents   Int
+  startDate    DateTime
+  endDate      DateTime
+  status       String    @default("ATIVA")
+  canceledAt   DateTime?
+  cancelReason String?
+  createdById  String
+  customer     Customer  @relation(fields: [tenantId, customerId], references: [tenantId, id])
+  plan         Plan      @relation(fields: [tenantId, planId], references: [tenantId, id])
+  @@index([tenantId, customerId])
 }

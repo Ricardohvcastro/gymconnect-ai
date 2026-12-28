@@ -1,4 +1,4 @@
-# GymConnect AI (Etapas 1 e 2)
+# GymConnect AI (Etapas 1 a 3)
 SaaS multi-tenant de atendimento para academias. React + Express + PostgreSQL + Prisma.
 
 ## Início rápido
@@ -25,4 +25,4 @@ ATENÇÃO: os testes apagam usuários e academias. Use um banco separado e vazio
 Rotas da academia usam `withTenant` (papel `gym_app` + Row-Level Security). Login e rotas da plataforma usam a conexão principal, sem RLS.
 
 ## Pendências
-Telas de academias e equipe, MFA, recuperação de senha, Dockerfile, Redis/BullMQ.
+Telas de equipe e auditoria, MFA, recuperação de senha, Dockerfile, Redis/BullMQ.

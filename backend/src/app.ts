@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { authenticate, wrap } from './http.js';
 import { platform } from './routes/platform.js';
+import { crm } from './routes/crm.js';
 import { team } from './routes/team.js';
 import * as auth from './auth/service.js';
 
@@ -35,6 +36,7 @@ app.get('/api/me', authenticate, (_q, res) => {
 });
 app.use('/api/platform/academias', platform);
 app.use('/api', team);
+app.use('/api', crm);
 
 const onError: ErrorRequestHandler = (e, _q, res, _n) => {
   const status = e.name === 'ZodError' ? 400 : e.code === 'P2002' ? 409 : e.code === 'P2025' ? 404 : e.status ?? 500;

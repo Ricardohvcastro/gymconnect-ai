@@ -10,7 +10,7 @@ const api = (m: 'get' | 'post' | 'patch', url: string, t: string) => request(app
 let root = '', a = '', b = '', colabB = '', tenantA = '';
 
 beforeAll(async () => {
-  await db.auditLog.deleteMany(); await db.user.deleteMany(); await db.tenant.deleteMany();
+  await db.$executeRaw`TRUNCATE "Tenant", "User", "AuditLog" CASCADE`;
   await db.user.create({ data: { email: 'root@teste.local', role: 'SUPER_ADMIN', passwordHash: await argon2.hash(password) } });
   root = await token('root@teste.local');
   const nova = (l: string) => api('post', '/api/platform/academias', root).send({ name: 'Academia ' + l, adminEmail: `${l}@teste.local`, adminPassword: password });

@@ -10,7 +10,7 @@ const ids: Record<string, string> = {};
 const entrar = (l: string) => request(app).post('/api/auth/login').send({ email: `${l}@teste.local`, password });
 
 beforeAll(async () => {
-  await db.auditLog.deleteMany(); await db.user.deleteMany(); await db.tenant.deleteMany();
+  await db.$executeRaw`TRUNCATE "Tenant", "User", "AuditLog" CASCADE`;
   for (const l of ['a', 'b']) {
     const t = await db.tenant.create({ data: { name: l, users: { create: { email: `${l}@teste.local`, passwordHash: await argon2.hash(password) } } }, include: { users: true } });
     ids[l] = t.id; ids['u' + l] = t.users[0]!.id;
