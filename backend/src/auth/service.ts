@@ -10,7 +10,7 @@ export const secret = () => {
   return s;
 };
 
-async function issue(u: { id: string; tenantId: string; role: string }) {
+async function issue(u: { id: string; tenantId: string | null; role: string }) {
   const refresh = randomBytes(32).toString('base64url');
   await db.refreshToken.create({ data: { userId: u.id, tokenHash: sha(refresh), expiresAt: new Date(Date.now() + 7 * 864e5) } });
   const access = jwt.sign({ tenantId: u.tenantId, role: u.role }, secret(), { subject: u.id, expiresIn: '15m', algorithm: 'HS256' });
@@ -22,12 +22,12 @@ const dummy = argon2.hash('senha-inexistente');
 export async function login(email: string, password: string) {
   const u = await db.user.findUnique({ where: { email }, include: { tenant: true } });
   const ok = await argon2.verify(u?.passwordHash ?? (await dummy), password);
-  return u && ok && u.tenant.active ? issue(u) : null;
+  return u && ok && u.active && u.tenant?.active !== false ? issue(u) : null;
 }
 
 export async function rotate(token: string) {
   const t = await db.refreshToken.findUnique({ where: { tokenHash: sha(token) }, include: { user: { include: { tenant: true } } } });
-  if (!t || t.expiresAt < new Date() || !t.user.tenant.active) return null;
+  if (!t || t.expiresAt < new Date() || !t.user.active || t.user.tenant?.active === false) return null;
   const { count } = await db.refreshToken.updateMany({ where: { id: t.id, revokedAt: null }, data: { revokedAt: new Date() } });
   if (!count) { // reuso de token: encerra todas as sessões
     await db.refreshToken.updateMany({ where: { userId: t.userId, revokedAt: null }, data: { revokedAt: new Date() } });

@@ -16,12 +16,14 @@ model Tenant {
 }
 model User {
   id           String         @id @default(uuid())
-  tenantId     String
+  tenantId     String?
   email        String         @unique
   passwordHash String
   role         String         @default("ADMIN")
+  permissions  String[]       @default([])
+  active       Boolean        @default(true)
   createdAt    DateTime       @default(now())
-  tenant       Tenant         @relation(fields: [tenantId], references: [id])
+  tenant       Tenant?        @relation(fields: [tenantId], references: [id])
   tokens       RefreshToken[]
   @@index([tenantId])
 }
@@ -33,4 +35,13 @@ model RefreshToken {
   revokedAt DateTime?
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId])
+}
+model AuditLog {
+  id        String   @id @default(uuid())
+  tenantId  String
+  actorId   String
+  action    String
+  targetId  String
+  createdAt DateTime @default(now())
+  @@index([tenantId, createdAt])
 }

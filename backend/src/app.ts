@@ -1,13 +1,13 @@
-import express, { type ErrorRequestHandler, type RequestHandler, type Response } from 'express';
+import express, { type ErrorRequestHandler, type Response } from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import { db } from './db.js';
+import { authenticate, wrap } from './http.js';
+import { platform } from './routes/platform.js';
+import { team } from './routes/team.js';
 import * as auth from './auth/service.js';
 
-const wrap = (h: RequestHandler): RequestHandler => (q, s, n) => Promise.resolve(h(q, s, n)).catch(n);
 const cookie = { httpOnly: true, sameSite: 'strict' as const, secure: process.env.NODE_ENV === 'production', path: '/api/auth' };
 const send = (res: Response, t: { access: string; refresh: string } | null) => {
   if (!t) return void res.status(401).json({ erro: 'Credenciais inválidas ou sessão expirada' });
@@ -29,20 +29,16 @@ app.post('/api/auth/logout', wrap(async (req, res) => {
   res.clearCookie('rt', cookie).status(204).end();
 }));
 
-// o tenant vem somente do token verificado, nunca do cliente
-app.get('/api/me', wrap(async (req, res) => {
-  let c: jwt.JwtPayload;
-  try {
-    c = jwt.verify(req.headers.authorization?.replace('Bearer ', '') ?? '', auth.secret(), { algorithms: ['HS256'] }) as jwt.JwtPayload;
-  } catch { return void res.status(401).json({ erro: 'Não autenticado' }); }
-  const u = await db.user.findFirst({ where: { id: c.sub, tenantId: c.tenantId },
-    select: { email: true, role: true, tenant: { select: { name: true } } } });
-  if (!u) return void res.status(401).json({ erro: 'Não autenticado' });
-  res.json(u);
-}));
+app.get('/api/me', authenticate, (_q, res) => {
+  const { email, role, permissions, tenant } = res.locals.user;
+  res.json({ email, role, permissions, tenant: { name: tenant?.name ?? 'Plataforma' } });
+});
+app.use('/api/platform/academias', platform);
+app.use('/api', team);
 
 const onError: ErrorRequestHandler = (e, _q, res, _n) => {
-  console.error(e.name); // sem dados pessoais no log
-  res.status(e.status ?? 500).json({ erro: 'Não foi possível processar a requisição' });
+  const status = e.name === 'ZodError' ? 400 : e.code === 'P2002' ? 409 : e.code === 'P2025' ? 404 : e.status ?? 500;
+  if (status >= 500) console.error(e.name); // sem dados pessoais no log
+  res.status(status).json({ erro: 'Não foi possível processar a requisição' });
 };
 app.use(onError);
