@@ -67,12 +67,16 @@ crm.post('/contatos/:id/matricula', authenticate, allow(staff, 'matriculas:write
   const endDate = new Date(startDate);
   endDate.setUTCMonth(endDate.getUTCMonth() + p.durationMonths);
   const m = await tx.membership.create({ data: { tenantId: u.tenantId, customerId: id, planId, priceCents: p.priceCents, startDate, endDate, createdById: u.id } });
+  // gera cobrança pendente: matrícula não é dinheiro recebido
+  const category = old ? 'Renovação' : 'Matrícula';
+  await tx.transaction.create({ data: { tenantId: u.tenantId, type: 'RECEITA', category, description: `${category}: ${p.name}`, amountCents: p.priceCents, competence: startDate, membershipId: m.id } });
   await tx.customer.update({ where: { id }, data: { stage: 'MATRICULADO' } });
   await log(tx, u, old ? 'matricula.renovar' : 'matricula.criar', m.id);
   return m;
 }));
 crm.post('/contatos/:id/cancelar', authenticate, allow(staff, 'matriculas:write'), route(200, async (tx, u, body, id) => {
   const { reason } = z.object({ reason: z.string().trim().max(200).optional() }).parse(body ?? {});
+  await tx.transaction.updateMany({ where: { status: 'PENDENTE', membershipId: { in: (await tx.membership.findMany({ where: { customerId: id, status: 'ATIVA' }, select: { id: true } })).map((m) => m.id) } }, data: { status: 'CANCELADO' } });
   const { count } = await tx.membership.updateMany({ where: { customerId: id, status: 'ATIVA' }, data: { status: 'CANCELADA', canceledAt: new Date(), cancelReason: reason } });
   if (!count) throw fail(404);
   await log(tx, u, 'matricula.cancelar', id);

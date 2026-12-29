@@ -4,4 +4,5 @@ h1{margin:0;font-stretch:condensed;font-size:2rem}
 form,label{display:grid;gap:6px}form{gap:16px}
 input,button{font:inherit;padding:11px;border:1px solid #8a9a95}
 button{background:#173b35;color:#fff;cursor:pointer}[role=alert]{color:#a3201c;margin:0}
-main.painel{width:min(720px,calc(100vw - 64px));margin:24px 0}select{font:inherit;padding:11px}li{margin:8px 0}
+main.painel{width:min(720px,calc(100vw - 64px));margin:24px 0}textarea,select{font:inherit;padding:11px}li{margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:16px}.cards div{border:1px solid #8a9a95;padding:12px}.cards b{display:block;font-size:1.8rem}.bar{height:10px;background:#f2c230;margin-bottom:8px}

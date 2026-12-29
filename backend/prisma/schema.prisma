@@ -87,3 +87,66 @@ model Membership {
   plan         Plan      @relation(fields: [tenantId, planId], references: [tenantId, id])
   @@index([tenantId, customerId])
 }
+model AiConfig {
+  tenantId  String @id
+  agentName String @default("Assistente")
+  tone      String @default("cordial e objetivo")
+  info      String @default("")
+}
+model Conversation {
+  id         String @id @default(uuid())
+  tenantId   String
+  customerId String
+  mode       String @default("IA")
+  @@unique([tenantId, customerId])
+}
+model Message {
+  id             String   @id @default(uuid())
+  tenantId       String
+  conversationId String
+  author         String
+  externalId     String?
+  delivery       String?
+  text           String
+  createdAt      DateTime @default(now())
+  @@unique([tenantId, externalId])
+  @@index([tenantId, conversationId, createdAt])
+}
+model WhatsappIntegration {
+  tenantId      String @id
+  phoneNumberId String @unique
+}
+model Transaction {
+  id           String    @id @default(uuid())
+  tenantId     String
+  type         String
+  category     String
+  description  String
+  amountCents  Int
+  competence   DateTime
+  paidAt       DateTime?
+  status       String    @default("PENDENTE")
+  membershipId String?
+  @@index([tenantId, competence])
+}
+model PrivacyRequest {
+  id         String    @id @default(uuid())
+  tenantId   String
+  customerId String
+  type       String
+  status     String    @default("ABERTA")
+  createdAt  DateTime  @default(now())
+  closedAt   DateTime?
+}
+model Consent {
+  id         String   @id @default(uuid())
+  tenantId   String
+  customerId String
+  purpose    String
+  granted    Boolean
+  createdAt  DateTime @default(now())
+}
+model Retention {
+  tenantId String @id
+  months   Int
+}

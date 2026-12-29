@@ -1,4 +1,4 @@
-# GymConnect AI (Etapas 1 a 3)
+# GymConnect AI (Etapas 1 a 8)
 SaaS multi-tenant de atendimento para academias. React + Express + PostgreSQL + Prisma.
 
 ## Início rápido
@@ -26,3 +26,12 @@ Rotas da academia usam `withTenant` (papel `gym_app` + Row-Level Security). Logi
 
 ## Pendências
 Telas de equipe e auditoria, MFA, recuperação de senha, Dockerfile, Redis/BullMQ.
+
+## IA
+Opcional em `backend/.env`: `AI_API_KEY=` (chave da API da Anthropic, paga) e `AI_MODEL=`. Sem chave, o agente responde em modo de teste.
+
+## WhatsApp (Cloud API)
+Em `backend/.env`: `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (você inventa), `WHATSAPP_TOKEN` e `WHATSAPP_API_VERSION` (copie do painel da Meta). Webhook: `https://SEU-DOMINIO/api/webhooks/whatsapp`, assinando o campo `messages`. O super admin vincula o ID do número à academia. Um token único atende todas as academias, então os números precisam estar acessíveis a ele. O processamento é em memória (sem fila): se o servidor cair, uma resposta pode se perder.
+
+## Regras financeiras
+Valores em centavos. Contratada: matrículas iniciadas no período. Recebida: receitas pagas menos reembolsos pagos, pela data de pagamento. Resultado operacional: receitas menos reembolsos e despesas (exceto "Outros"), por competência. Líquido: operacional menos "Outros". Ticket médio: contratada / matrículas. Recorrente, projeção e perda são estimativas pelo valor mensal dos planos. Matrículas anteriores à Etapa 7 não têm cobrança gerada.

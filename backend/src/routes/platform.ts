@@ -30,3 +30,13 @@ platform.patch('/:id', wrap(async (req, res) => {
   ]);
   res.status(204).end();
 }));
+
+platform.put('/:id/whatsapp', wrap(async (req, res) => {
+  const { phoneNumberId } = z.object({ phoneNumberId: z.string().regex(/^\d{5,30}$/) }).parse(req.body);
+  const tenantId = String(req.params.id);
+  await db.$transaction([
+    db.whatsappIntegration.upsert({ where: { tenantId }, create: { tenantId, phoneNumberId }, update: { phoneNumberId } }),
+    db.auditLog.create({ data: { tenantId, actorId: res.locals.user.id, action: 'whatsapp.configurar', targetId: tenantId } }),
+  ]);
+  res.status(204).end();
+}));
